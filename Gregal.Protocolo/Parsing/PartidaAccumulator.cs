@@ -255,8 +255,13 @@ public class PartidaAccumulator {
 
     private void ResumirSueltas() {
         if (_sueltasTramos == 0) return;
-        _logger.LogInformation("Revisión de bolas de {desde:HH:mm:ss} a {hasta:HH:mm:ss}: {bolas} bolas sueltas entre partidas, no guardadas.",
-            _sueltasDesde, _sueltasHasta, _sueltasBolas);
+        // Si Gregal no se apaga de noche, la revisión de cierre de una sesión y la
+        // de apertura de la siguiente salen en un mismo resumen: con solo la hora
+        // ("de 20:21:27 a 17:00:50") parecería ir hacia atrás.
+        string formato = _sueltasDesde.Date == _sueltasHasta.Date ? "HH:mm:ss" : "dd/MM/yyyy HH:mm:ss";
+        _logger.LogInformation("Revisión de bolas de {desde} a {hasta}: {bolas} bolas sueltas entre partidas, no guardadas.",
+            _sueltasDesde.ToString(formato, CultureInfo.InvariantCulture),
+            _sueltasHasta.ToString(formato, CultureInfo.InvariantCulture), _sueltasBolas);
         _sueltasTramos = 0;
         _sueltasBolas = 0;
     }

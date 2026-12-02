@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 public class PartidaAccumulatorTests {
     private sealed class RecordingLogger<T> : ILogger<T> {
         public List<string> Warnings { get; } = new();
+        public List<string> Informations { get; } = new();
 
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
         public bool IsEnabled(LogLevel logLevel) => true;
@@ -19,6 +20,7 @@ public class PartidaAccumulatorTests {
             Exception? exception,
             Func<TState, Exception?, string> formatter) {
             if (logLevel == LogLevel.Warning) Warnings.Add(formatter(state, exception));
+            if (logLevel == LogLevel.Information) Informations.Add(formatter(state, exception));
         }
     }
 
@@ -718,6 +720,39 @@ public class PartidaAccumulatorTests {
         Assert.Equal(1, partida!.PartidaDia);
         Assert.Equal("7", partida.Bolas);
         Assert.Empty(logger.Warnings);
+    }
+
+    [Fact]
+    public void Feed_RevisionDeBolasDelMismoDia_ResumeSoloConLaHora() {
+        var logger = new RecordingLogger<PartidaAccumulator>();
+        var reloj = new RelojFijo(new DateTime(2026, 11, 18, 16, 50, 0));
+        var acumulador = new PartidaAccumulator(logger,
+            new FakeMonitor<TagProtocolSettings>(new TagProtocolSettings()), reloj);
+
+        FeedRevisionDeBolas(acumulador, [56]);
+        reloj.Hora = new DateTime(2026, 11, 18, 17, 0, 50);
+        FeedRevisionDeBolas(acumulador, [66]);
+        acumulador.Feed(EventoDe("*T1#"));
+
+        Assert.Contains(logger.Informations, i => i.StartsWith("Revisión de bolas de 16:50:00 a 17:00:50: 2 bolas"));
+    }
+
+    [Fact]
+    public void Feed_RevisionDeBolasQuePasaDeUnDiaAOtro_ResumeConLaFecha() {
+        // Blanes, 2026-11-17/18: Gregal no se apagó por la noche y la revisión de
+        // cierre del 17 y la de apertura del 18 salieron en un solo resumen.
+        var logger = new RecordingLogger<PartidaAccumulator>();
+        var reloj = new RelojFijo(new DateTime(2026, 11, 17, 20, 21, 27));
+        var acumulador = new PartidaAccumulator(logger,
+            new FakeMonitor<TagProtocolSettings>(new TagProtocolSettings()), reloj);
+
+        FeedRevisionDeBolas(acumulador, [56]);
+        reloj.Hora = new DateTime(2026, 11, 18, 17, 0, 50);
+        FeedRevisionDeBolas(acumulador, [66]);
+        acumulador.Feed(EventoDe("*T1#"));
+
+        Assert.Contains(logger.Informations,
+            i => i.StartsWith("Revisión de bolas de 17/11/2026 20:21:27 a 18/11/2026 17:00:50: 2 bolas"));
     }
 
     [Fact]
