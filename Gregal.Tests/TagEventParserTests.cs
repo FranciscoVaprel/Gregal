@@ -1,4 +1,6 @@
-using Gregal.Parsing;
+using Gregal.Protocolo.Parsing;
+
+namespace Gregal.Tests;
 
 public class TagEventParserTests {
     [Theory]

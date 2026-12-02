@@ -1,4 +1,6 @@
-using Gregal.Parsing;
+using Gregal.Protocolo.Parsing;
+
+namespace Gregal.Tests;
 
 public class EstadoPartidaDecoderTests {
     // Construye un payload válido (sin "última bola") con las bolas indicadas

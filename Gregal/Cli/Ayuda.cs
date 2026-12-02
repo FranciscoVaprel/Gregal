@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Gregal.Diagnostics;
+namespace Gregal.Cli;
 
 // "Gregal.exe -h | --help | /?" y "Gregal.exe --version": se miran antes que
 // nada (ni configuración ni log) y salen enseguida.

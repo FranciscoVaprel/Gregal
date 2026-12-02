@@ -1,6 +1,8 @@
 using Gregal.Config;
 using Microsoft.Extensions.Configuration;
 
+namespace Gregal.Tests;
+
 public class PuertoSerieTests {
     [Theory]
     [InlineData("1", "COM1")]

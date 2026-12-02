@@ -1,6 +1,6 @@
 using FirebirdSql.Data.FirebirdClient;
 using Gregal.Config;
-using Gregal.Data;
+using Gregal.Protocolo.Data;
 
 namespace Gregal.Diagnostics;
 

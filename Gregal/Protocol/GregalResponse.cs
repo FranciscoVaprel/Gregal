@@ -1,5 +1,7 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 using static Gregal.Protocol.GregalProtocol;
+
+namespace Gregal.Protocol;
 
 public class GregalResponse {
     [JsonPropertyName("status")]

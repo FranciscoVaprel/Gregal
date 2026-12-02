@@ -1,12 +1,12 @@
 using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
-using Gregal.Config;
-using Gregal.Models;
+using System.Text;
+using Gregal.Protocolo.Config;
+using Gregal.Protocolo.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Gregal.Parsing;
+namespace Gregal.Protocolo.Parsing;
 
 // Reconstruye las partidas de un log de Gregal (logs\gregal-sesion<AAAAMMDD>.log; antes de la 1.0.22, gregal<AAAAMMDD>.log)
 // volviendo a pasar por PartidaAccumulator, uno a uno, los eventos que Gregal
@@ -133,7 +133,7 @@ public static class ReproductorLogGregal {
 // Una partida reconstruida: el DTO tal como lo habría guardado Gregal, la
 // línea del log en la que se cerró (o, si era una partida sin T, la de la T
 // siguiente que le dio número) y la hora de esa línea.
-public sealed record PartidaReproducida(HistoricoDTO Partida, int Linea, DateTime Hora);
+public sealed record PartidaReproducida(HistoricoDto Partida, int Linea, DateTime Hora);
 
 public sealed record AvisoReproduccion(int Linea, DateTime Hora, string Texto);
 

@@ -1,4 +1,5 @@
 using System.IO.Ports;
+using Gregal.Protocolo.Config;
 
 namespace Gregal.Config;
 

@@ -1,9 +1,12 @@
 using Gregal.Config;
-using Gregal.Models;
-using Gregal.Parsing;
-using Microsoft.Extensions.Logging;
+using Gregal.Protocolo.Config;
+using Gregal.Protocolo.Models;
+using Gregal.Protocolo.Parsing;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+
+namespace Gregal.Tests;
 
 public class PartidaAccumulatorTests {
     private sealed class RecordingLogger<T> : ILogger<T> {
@@ -74,8 +77,8 @@ public class PartidaAccumulatorTests {
         "*H1400#","*h1400#","*Y#","*F#"
     };
 
-    private static HistoricoDTO FeedEjemplo(PartidaAccumulator acumulador) {
-        HistoricoDTO? resultado = null;
+    private static HistoricoDto FeedEjemplo(PartidaAccumulator acumulador) {
+        HistoricoDto? resultado = null;
         foreach (string frame in EjemploPartida) {
             var dto = acumulador.Feed(EventoDe(frame));
             if (dto != null) resultado = dto;
@@ -112,7 +115,7 @@ public class PartidaAccumulatorTests {
         var logger = new RecordingLogger<PartidaAccumulator>();
         var acumulador = CreateAccumulator(logger: logger);
         var troceo = TagEventParser.Trocear("*H4000sdajfhg*F");
-        HistoricoDTO? dto = null;
+        HistoricoDto? dto = null;
 
         foreach (string fragmento in troceo.Eventos) {
             var evt = TagEventParser.Parse(fragmento);
@@ -582,8 +585,8 @@ public class PartidaAccumulatorTests {
         Assert.Null(partidas[10].Bolas);
     }
 
-    private static List<HistoricoDTO> ReproducirCaptura(PartidaAccumulator acumulador, string captura) {
-        var partidas = new List<HistoricoDTO>();
+    private static List<HistoricoDto> ReproducirCaptura(PartidaAccumulator acumulador, string captura) {
+        var partidas = new List<HistoricoDto>();
         foreach (string trozo in captura.Split('#')) {
             foreach (string fragmento in TagEventParser.Trocear(trozo).Eventos) {
                 var evt = TagEventParser.Parse(fragmento);
@@ -906,7 +909,7 @@ public class PartidaAccumulatorTests {
     public void Feed_ConPartidaRealCompleta_CoincideConElTicketImpresoPorLaMaquina() {
         var acumulador = CreateAccumulator();
 
-        HistoricoDTO? dto = null;
+        HistoricoDto? dto = null;
         foreach (string frame in Partida1Real) {
             var resultado = acumulador.Feed(EventoDe(frame));
             if (resultado != null) dto = resultado;

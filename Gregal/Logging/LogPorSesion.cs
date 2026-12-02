@@ -1,9 +1,9 @@
-using Gregal.Config;
-using Serilog;
+using Gregal.Protocolo.Config;
 using Serilog.Core;
 using Serilog.Events;
+using Serilog;
 
-namespace Gregal.Utils;
+namespace Gregal.Logging;
 
 /// <summary>
 /// Sink de Serilog que escribe un fichero por sesión de bingo en vez de uno por

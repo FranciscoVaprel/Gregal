@@ -1,4 +1,4 @@
-namespace Gregal.Config;
+namespace Gregal.Protocolo.Config;
 
 // Día de sesión (FECHA_SESION) de un momento dado. Las sesiones de las salas
 // no acaban a medianoche sino a las 07:00 (decidido con el usuario,

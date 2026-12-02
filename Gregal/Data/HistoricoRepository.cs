@@ -1,8 +1,9 @@
-﻿using FirebirdSql.Data.FirebirdClient;
-using Gregal.Models;
+using FirebirdSql.Data.FirebirdClient;
 using Gregal.Config;
-using Microsoft.Extensions.Options;
+using Gregal.Protocolo.Data;
+using Gregal.Protocolo.Models;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Gregal.Data;
 
@@ -27,7 +28,7 @@ public class HistoricoRepository {
     // llega, bolas recortadas, HORA_FIN...) está en FilaHistorico, en la
     // librería Gregal.Protocolo: BingoHistoricoEditor escribe igual las
     // partidas que importa de un log.
-    public async Task<bool> SaveHistoricoAsync(HistoricoDTO dto) {
+    public async Task<bool> SaveHistoricoAsync(HistoricoDto dto) {
         // Log de nivel Debug: Solo lo verás si en el JSON pones "Default": "Debug"
         _logger.LogDebug("Intentando guardar Partida {partida} de la Sala {sala}...", dto.PartidaDia, dto.CodSala);
 
@@ -105,5 +106,4 @@ public class HistoricoRepository {
             _dbSemaphore.Release();
         }
     }
-
 }

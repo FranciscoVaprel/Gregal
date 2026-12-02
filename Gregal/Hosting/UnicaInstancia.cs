@@ -1,4 +1,4 @@
-namespace Gregal.Utils;
+namespace Gregal.Hosting;
 
 /// <summary>
 /// Un solo Gregal recibiendo partidas por PC. En las salas se arrancaba dos

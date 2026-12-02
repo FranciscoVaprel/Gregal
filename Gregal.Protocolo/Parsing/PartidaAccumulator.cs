@@ -1,18 +1,18 @@
 using System.Globalization;
-using Gregal.Config;
-using Gregal.Models;
+using Gregal.Protocolo.Config;
+using Gregal.Protocolo.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Gregal.Parsing;
+namespace Gregal.Protocolo.Parsing;
 
 // Acumula el estado de UNA partida a medida que llegan eventos del protocolo
-// *CODIGO<valor># (ver TagEventParser), y devuelve el HistoricoDTO completo
+// *CODIGO<valor># (ver TagEventParser), y devuelve el HistoricoDto completo
 // al recibir el evento F (fin de partida), reiniciando después su estado para
 // la siguiente. Instancia con estado: una por conexión/puerto serie, nunca
 // compartida entre partidas distintas en paralelo.
 //
-// El mapeo código -> campo de HistoricoDTO se confirmó el 2026-10-14 contra
+// El mapeo código -> campo de HistoricoDto se confirmó el 2026-10-14 contra
 // una captura real de 7 partidas de la sala Metronia ("7 partidas
 // Metronia.txt") y los tickets que la propia máquina imprime al final de cada
 // partida (que incluyen los mismos valores ya calculados, en claro). Los
@@ -52,7 +52,7 @@ public class PartidaAccumulator {
     private const int IndicePremioBolaPlus = 16;
     private const int MaxDecimales = 6;
 
-    private HistoricoDTO _dto = new();
+    private HistoricoDto _dto = new();
 
     // Bolas salidas, en el orden real de llegada (mezcla de *E# en tiempo
     // real y, si se reconecta a mitad de partida, las recuperadas vía el
@@ -69,7 +69,7 @@ public class PartidaAccumulator {
 
     // Se pone a true si alguna bola se incorporó vía un evento 'e' en vez de
     // por su *E# real — es decir, si el receptor se enganchó a mitad de
-    // partida. Se dejará constancia de esto en HistoricoDTO.Reclamacion.
+    // partida. Se dejará constancia de esto en HistoricoDto.Reclamacion.
     //
     // El evento 'e' se manda aprox. una vez por segundo DURANTE TODA la
     // partida (confirmado: "cada segundo se recibe el *f# ... o la cadena ...
@@ -85,7 +85,7 @@ public class PartidaAccumulator {
     // AplicarSerie), también a Letra2 — confirmado con un ticket real
     // (partida 4: dos series "EB-00179689"/"EB-00179690", misma letra "EB"
     // para las dos). Se guarda aparte en vez de asignar directo a
-    // HistoricoDTO porque J puede llegar antes o después de X en teoría
+    // HistoricoDto porque J puede llegar antes o después de X en teoría
     // (en la captura real siempre llega después, pero no hay garantía) y así
     // no depende del orden de llegada.
     private string? _letraSerie;
@@ -93,7 +93,7 @@ public class PartidaAccumulator {
     // Cartones que han cantado línea/bingo, en el orden en que llegó su *D#/
     // *H#. Puede haber más de uno en la misma partida (confirmado: partida 6
     // de la captura real tuvo dos bingos, "*H2891#" y "*H3468#", ambos
-    // válidos) — HistoricoDTO.CartLinea/CartBingo los guarda como lista
+    // válidos) — HistoricoDto.CartLinea/CartBingo los guarda como lista
     // separada por comas, igual que ya se hace con Bolas.
     private readonly List<int> _cartonesLinea = new();
     private readonly List<int> _cartonesBingo = new();
@@ -128,7 +128,7 @@ public class PartidaAccumulator {
     // le inventa un número — el UPDATE OR INSERT machacaría una partida real
     // del día con ese número —, sino que espera a la T de la siguiente
     // partida y se guarda como la anterior (T-1). No se reinicia en Reset().
-    private HistoricoDTO? _pendienteSinT;
+    private HistoricoDto? _pendienteSinT;
 
     // Número de la última *T# recibida desde que existe el acumulador (desde
     // que arrancó Gregal). Si la partida sin T pendiente se fuera a guardar
@@ -156,7 +156,7 @@ public class PartidaAccumulator {
         _reloj = reloj ?? TimeProvider.System;
     }
 
-    public HistoricoDTO? Feed(TagEvent evt) {
+    public HistoricoDto? Feed(TagEvent evt) {
         switch (evt.Code) {
             case 'F':
                 return CerrarPartida();
@@ -195,7 +195,7 @@ public class PartidaAccumulator {
     /// </summary>
     public bool HayPartidaEnCurso => _dto.PartidaDia > 0 || TieneContenido || _pendienteSinT != null;
 
-    private HistoricoDTO? CerrarPartida() {
+    private HistoricoDto? CerrarPartida() {
         bool conT = _dto.PartidaDia > 0;
         bool vacia = !TieneContenido;
         var completada = Finalizar(sinT: !conT);
@@ -218,7 +218,7 @@ public class PartidaAccumulator {
         return null;
     }
 
-    private HistoricoDTO? ResolverPendienteSinT(string valorT) {
+    private HistoricoDto? ResolverPendienteSinT(string valorT) {
         if (_pendienteSinT == null) return null;
 
         var pendiente = _pendienteSinT;
@@ -295,7 +295,7 @@ public class PartidaAccumulator {
             // --- Campos confirmados el 2026-10-14 contra tickets reales ---
             case 'K':
                 // Número de decimales (ticket no lo imprime tal cual, pero
-                // encaja con el campo ya existente HistoricoDTO.NumDecimales,
+                // encaja con el campo ya existente HistoricoDto.NumDecimales,
                 // hasta ahora sin usar).
                 _dto.NumDecimales = ParseInt(evt.Code, evt.Value);
                 // Ruido en la línea: con 29 decimales o más, 10^K ya no cabe en
@@ -473,7 +473,7 @@ public class PartidaAccumulator {
 
     // Evento J: código de longitud de serie -> letra de edición (ver
     // TagProtocolSettings.SerieLetraMap). Se guarda en _letraSerie en vez de
-    // asignar directo a HistoricoDTO.Letra1/Letra2 porque Serie2 (si existe)
+    // asignar directo a HistoricoDto.Letra1/Letra2 porque Serie2 (si existe)
     // puede no estar asignado todavía cuando llega J — en Finalizar() se
     // aplica a ambas letras según corresponda, sin depender del orden real
     // de llegada entre X y J (en la captura disponible X siempre llega antes
@@ -679,7 +679,7 @@ public class PartidaAccumulator {
         }
     }
 
-    private HistoricoDTO Finalizar(bool sinT) {
+    private HistoricoDto Finalizar(bool sinT) {
         var settings = _settings.CurrentValue;
         _dto.CodSala = settings.DefaultCodSala;
         _dto.CodConc = settings.DefaultCodConc;
@@ -757,7 +757,7 @@ public class PartidaAccumulator {
     }
 
     private void Reset() {
-        _dto = new HistoricoDTO();
+        _dto = new HistoricoDto();
         _bolasOrden.Clear();
         _letraSerie = null;
         _cartonesLinea.Clear();

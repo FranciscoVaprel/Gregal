@@ -1,5 +1,5 @@
 using System.Globalization;
-using Gregal.Config;
+using Gregal.Protocolo.Config;
 
 namespace Gregal.Tests;
 

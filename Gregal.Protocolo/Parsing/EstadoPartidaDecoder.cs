@@ -1,4 +1,4 @@
-namespace Gregal.Parsing;
+namespace Gregal.Protocolo.Parsing;
 
 // Decodifica el mensaje binario "cadena de estado" (código 'e', ver
 // CadenaEstado.cs del software de pantallas PidFullHD). A diferencia del

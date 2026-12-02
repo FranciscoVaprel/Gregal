@@ -1,4 +1,6 @@
-using Gregal.Diagnostics;
+using Gregal.Cli;
+
+namespace Gregal.Tests;
 
 public class AyudaTests {
     [Theory]

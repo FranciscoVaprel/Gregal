@@ -1,4 +1,4 @@
-using Gregal.Utils;
+using Gregal.Logging;
 using Serilog.Events;
 using Serilog.Parsing;
 

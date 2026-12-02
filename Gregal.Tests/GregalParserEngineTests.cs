@@ -1,6 +1,8 @@
 using Gregal.Parsing;
 using Microsoft.Extensions.Logging.Abstractions;
 
+namespace Gregal.Tests;
+
 public class GregalParserEngineTests {
     private static GregalParserEngine CreateEngine() => new(
         new JsonGregalParser(NullLogger<JsonGregalParser>.Instance),

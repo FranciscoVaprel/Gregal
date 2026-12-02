@@ -1,12 +1,16 @@
+using System.IO.Ports;
+using Gregal.Cli;
 using Gregal.Config;
 using Gregal.Data;
 using Gregal.Diagnostics;
+using Gregal.Hosting;
+using Gregal.Logging;
 using Gregal.Networking;
 using Gregal.Parsing;
-using Gregal.Utils;
+using Gregal.Protocolo.Config;
+using Gregal.Protocolo.Parsing;
 using Microsoft.Extensions.Hosting.WindowsServices;
 using Serilog;
-using System.IO.Ports;
 
 // Gregal solo se despliega en Windows (servicio de Windows, hardware RS232
 // local): marca el ensamblado entero para no avisar (CA1416) al usar APIs

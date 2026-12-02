@@ -1,5 +1,7 @@
 using Gregal.Diagnostics;
 
+namespace Gregal.Tests;
+
 public class EscuchaPuertoTests {
     [Fact]
     public void Interpretar_SinArgumentos_PuertoConfiguradoYSinLimite() {

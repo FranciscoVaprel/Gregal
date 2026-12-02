@@ -1,4 +1,4 @@
-using Gregal.Utils;
+using Gregal.Hosting;
 
 namespace Gregal.Tests;
 

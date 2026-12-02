@@ -1,10 +1,10 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using Gregal.Models;
+using Gregal.Protocolo.Models;
 
-namespace Gregal.Data;
+namespace Gregal.Protocolo.Data;
 
-// Cómo se escribe un HistoricoDTO en una fila de HISTORICO (o de una tabla con
+// Cómo se escribe un HistoricoDto en una fila de HISTORICO (o de una tabla con
 // la misma estructura): qué columnas, con qué valor por defecto si el dato no
 // llega, y el UPDATE OR INSERT. Sin Firebird ni logging, para que lo usen igual
 // HistoricoRepository (Gregal) y BingoHistoricoEditor al importar un log.
@@ -43,7 +43,7 @@ public static class FilaHistorico {
     // Si la lista de bolas no cabe en maxLongitudBolas, se recorta (ver
     // AjustarBolasALaColumna) y se devuelve cuántas se han descartado; el DTO
     // no se toca, para que un guardado fallido conserve la lista completa.
-    public static (IReadOnlyList<object> Valores, int BolasDescartadas) Valores(HistoricoDTO dto, DateTime ahora, int maxLongitudBolas) {
+    public static (IReadOnlyList<object> Valores, int BolasDescartadas) Valores(HistoricoDto dto, DateTime ahora, int maxLongitudBolas) {
         var (bolas, reclamacion, descartadas) = AjustarBolasALaColumna(dto.Bolas, dto.Reclamacion, maxLongitudBolas);
         object N(object? v) => v ?? DBNull.Value;
 
@@ -94,7 +94,7 @@ public static class FilaHistorico {
     // aamslog.FDB, 2026-11-16; la sesión del 31/01 jugada hasta las 03:54 del
     // 01/02 tiene mes 1). Hasta la 1.0.20 Gregal lo dejaba a 0. Si el DTO lo
     // trae (protocolo JSON/CSV), se respeta.
-    public static object MesDeSesion(HistoricoDTO dto) {
+    public static object MesDeSesion(HistoricoDto dto) {
         if (!string.IsNullOrWhiteSpace(dto.FechaSesionMes)) return dto.FechaSesionMes;
         return DateTime.TryParseExact(dto.FechaSesion, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var fecha)
             ? fecha.Month

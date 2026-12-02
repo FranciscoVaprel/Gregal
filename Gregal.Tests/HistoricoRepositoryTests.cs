@@ -1,4 +1,6 @@
-using Gregal.Data;
+using Gregal.Protocolo.Data;
+
+namespace Gregal.Tests;
 
 public class HistoricoRepositoryTests {
     private static readonly string NoventaBolas = string.Join(",", Enumerable.Range(1, 90)); // 260 caracteres

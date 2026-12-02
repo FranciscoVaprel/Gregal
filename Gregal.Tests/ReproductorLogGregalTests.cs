@@ -1,7 +1,9 @@
-using Gregal.Config;
-using Gregal.Data;
-using Gregal.Models;
-using Gregal.Parsing;
+using Gregal.Protocolo.Config;
+using Gregal.Protocolo.Data;
+using Gregal.Protocolo.Models;
+using Gregal.Protocolo.Parsing;
+
+namespace Gregal.Tests;
 
 // Reconstrucción de partidas desde un log de Gregal (lo usa
 // BingoHistoricoEditor para importar un log). El log de ejemplo sigue el
@@ -143,7 +145,7 @@ public class ReproductorLogGregalTests {
 
     [Fact]
     public void FilaHistorico_TieneUnValorPorColumnaYLosPorDefectoDeGregal() {
-        var dto = new HistoricoDTO { CodSala = 90, CodConc = 1, FechaSesion = "2026-10-29", PartidaDia = 7 };
+        var dto = new HistoricoDto { CodSala = 90, CodConc = 1, FechaSesion = "2026-10-29", PartidaDia = 7 };
         dto.Premios[16] = 28;
 
         var (valores, descartadas) = FilaHistorico.Valores(dto, new DateTime(2026, 10, 29, 21, 3, 7), 255);

@@ -1,5 +1,7 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using static Gregal.Protocol.GregalProtocol;
+
+namespace Gregal.Protocol;
 
 public static class GregalProtocolFactory {
     public static string CreateSuccess(string msgId) =>

@@ -1,5 +1,7 @@
-﻿using Gregal.Models;
 using System.Globalization;
+using Gregal.Models;
+using Gregal.Protocolo.Models;
+using Gregal.Protocolo.Parsing;
 
 namespace Gregal.Parsing;
 
@@ -23,7 +25,7 @@ public class CsvGregalParser : IParser {
         try {
             var result = new ParseResult {
                 MsgId = cols[0], // Extraemos el ID que viene del txtMsgId.Text del Tester
-                Data = new HistoricoDTO {
+                Data = new HistoricoDto {
                     CodSala = int.Parse(cols[1]),
                     CodConc = int.Parse(cols[2]),
                     FechaSesion = cols[3],

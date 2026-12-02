@@ -1,5 +1,7 @@
-﻿using System.Text.Json;
-using Gregal.Models; // ◄── Ya encuentra tu espacio de nombres real
+using System.Text.Json;
+using Gregal.Protocolo.Models;
+
+namespace Gregal.Tests;
 
 public class JsonParserTests {
     private static readonly JsonSerializerOptions _options = new() {
@@ -23,7 +25,7 @@ public class JsonParserTests {
         """;
         
         // 2. Act: Deserializamos usando tu clase real
-        var resultado = JsonSerializer.Deserialize<HistoricoDTO>(jsonTrama, _options);
+        var resultado = JsonSerializer.Deserialize<HistoricoDto>(jsonTrama, _options);
 
         // 3. Assert: Validamos que los datos se han parseado correctamente
         Assert.NotNull(resultado);

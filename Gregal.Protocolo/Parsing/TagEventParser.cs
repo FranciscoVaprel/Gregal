@@ -1,6 +1,6 @@
-using Gregal.Models;
+using Gregal.Protocolo.Models;
 
-namespace Gregal.Parsing;
+namespace Gregal.Protocolo.Parsing;
 
 // Decodifica UN fragmento ya separado por el delimitador '#' del protocolo
 // *CODIGO<valor># en su código + valor. Sin estado y sin lógica de negocio,

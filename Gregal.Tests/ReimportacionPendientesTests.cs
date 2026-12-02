@@ -1,10 +1,12 @@
 using System.Text.Json;
-using Gregal.Diagnostics;
-using Gregal.Models;
+using Gregal.Data;
+using Gregal.Protocolo.Models;
+
+namespace Gregal.Tests;
 
 public class ReimportacionPendientesTests {
     private static string Linea(int partida, int sala = 29) =>
-        JsonSerializer.Serialize(new HistoricoDTO { CodSala = sala, CodConc = 999, FechaSesion = "2026-02-03", PartidaDia = partida, Precio = 1 });
+        JsonSerializer.Serialize(new HistoricoDto { CodSala = sala, CodConc = 999, FechaSesion = "2026-02-03", PartidaDia = partida, Precio = 1 });
 
     [Fact]
     public async Task Procesar_GuardaCadaPartidaYNoDejaPendientes() {
@@ -58,9 +60,9 @@ public class ReimportacionPendientesTests {
     public async Task Procesar_LeeElMismoJsonQueEscribeElReceptor() {
         // El receptor serializa el DTO con las opciones por defecto; aquí se
         // comprueba que se recupera entero, premios incluidos.
-        var original = new HistoricoDTO { CodSala = 5, CodConc = 999, FechaSesion = "2026-11-12", PartidaDia = 3, Bolas = "1,2,3", Venta = 123.45m };
+        var original = new HistoricoDto { CodSala = 5, CodConc = 999, FechaSesion = "2026-11-12", PartidaDia = 3, Bolas = "1,2,3", Venta = 123.45m };
         original.Premios[0] = 6.15m;
-        HistoricoDTO? leido = null;
+        HistoricoDto? leido = null;
 
         await ReimportacionPendientes.ProcesarAsync(new[] { JsonSerializer.Serialize(original) }, dto => { leido = dto; return Task.FromResult(true); }, _ => { });
 

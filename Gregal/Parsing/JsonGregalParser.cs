@@ -1,6 +1,8 @@
-﻿using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json;
 using Gregal.Models;
+using Gregal.Protocolo.Models;
+using Gregal.Protocolo.Parsing;
 using Microsoft.Extensions.Logging;
 
 namespace Gregal.Parsing;
@@ -33,11 +35,11 @@ public class JsonGregalParser : IParser {
 
             // 2. Intentamos extraer los datos del nodo "data" si existe
             if (root.TryGetProperty("data", out var dataElement)) {
-                result.Data = JsonSerializer.Deserialize<HistoricoDTO>(dataElement.GetRawText(), _options);
+                result.Data = JsonSerializer.Deserialize<HistoricoDto>(dataElement.GetRawText(), _options);
             }
             else {
                 // Si no hay nodo "data", intentamos parsear la raíz directamente
-                result.Data = JsonSerializer.Deserialize<HistoricoDTO>(data, _options);
+                result.Data = JsonSerializer.Deserialize<HistoricoDto>(data, _options);
             }
 
             if (result.Data != null) {
@@ -61,7 +63,7 @@ public class JsonGregalParser : IParser {
         }
     }
 
-    private void LogSuccess(HistoricoDTO? dto) {
+    private void LogSuccess(HistoricoDto? dto) {
 #if DEBUG
         if (dto != null) {
             _logger.LogInformation("DEBUG - JSON mapeado: Sala {sala}, Partida {partida}", dto.CodSala, dto.PartidaDia);

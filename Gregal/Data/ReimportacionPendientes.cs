@@ -1,9 +1,8 @@
 using System.Globalization;
 using System.Text.Json;
-using Gregal.Data;
-using Gregal.Models;
+using Gregal.Protocolo.Models;
 
-namespace Gregal.Diagnostics;
+namespace Gregal.Data;
 
 // "Gregal.exe --reimportar-pendientes": vuelve a guardar en Firebird las
 // partidas que TagSerialGregalReceiver dejó en el fichero de pendientes
@@ -68,16 +67,16 @@ public static class ReimportacionPendientes {
 
     // La parte sin ficheros ni Firebird: una línea por partida, guardar() dice
     // si se pudo. Devuelve qué líneas tienen que seguir en el fichero.
-    public static async Task<Resultado> ProcesarAsync(IEnumerable<string> lineas, Func<HistoricoDTO, Task<bool>> guardar, Action<string> informar) {
+    public static async Task<Resultado> ProcesarAsync(IEnumerable<string> lineas, Func<HistoricoDto, Task<bool>> guardar, Action<string> informar) {
         int guardadas = 0, fallidas = 0, ilegibles = 0;
         var pendientes = new List<string>();
 
         foreach (string linea in lineas) {
             if (string.IsNullOrWhiteSpace(linea)) continue;
 
-            HistoricoDTO? dto;
+            HistoricoDto? dto;
             try {
-                dto = JsonSerializer.Deserialize<HistoricoDTO>(linea);
+                dto = JsonSerializer.Deserialize<HistoricoDto>(linea);
             } catch (JsonException) {
                 dto = null;
             }
@@ -110,7 +109,7 @@ public static class ReimportacionPendientes {
         return new Resultado(guardadas, fallidas, ilegibles, pendientes);
     }
 
-    private static string Describir(HistoricoDTO dto) {
+    private static string Describir(HistoricoDto dto) {
         string fecha = DateTime.TryParse(dto.FechaSesion, CultureInfo.InvariantCulture, DateTimeStyles.None, out var f)
             ? f.ToString("dd/MM/yyyy")
             : dto.FechaSesion;

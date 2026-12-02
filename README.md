@@ -316,13 +316,17 @@ Gregal/
 ├── Program.cs        Arranque, logs, receptores activos y banner de consola
 ├── Config/           Opciones de appsettings.json
 ├── Networking/       Receptores: protocolo de eventos (RS232), TCP y serie JSON/CSV
-├── Parsing/          Troceo y acumulación de eventos, cadena de estado, parsers JSON/CSV
-├── Data/             Guardado en Firebird (HistoricoRepository)
-├── Models/           HistoricoDTO y tipos auxiliares
+├── Parsing/          Parsers JSON/CSV (camino antiguo)
+├── Data/             Guardado en Firebird y reimportación de pendientes
+├── Models/           ParseResult (camino antiguo)
 ├── Protocol/         Respuestas del protocolo JSON/CSV
-├── Diagnostics/      Datos del PC para el banner
+├── Diagnostics/      --comprobar-bd, --escuchar y datos del PC para el banner
+├── Cli/              Ayuda (-h) y --version
+├── Hosting/          Un solo Gregal por PC
+├── Logging/          Un fichero de log por sesión de bingo
 ├── Deploy/           Scripts de la sala (Instalar-Gregal/Configurar, Buscar-Actualizacion/Actualizar, Actualizar-Gregal) y LEEME.txt
 └── Docs/             Especificaciones, capturas reales y migraciones SQL
+Gregal.Protocolo/     Protocolo de eventos: troceo, acumulación de la partida, HistoricoDto, columnas de HISTORICO (compartida con BingoHistoricoEditor)
 Gregal.Tests/         Tests (xUnit)
 Instalador/           Instalador Inno Setup (Gregal.iss) y script para generarlo
 ```

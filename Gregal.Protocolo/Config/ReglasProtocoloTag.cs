@@ -1,4 +1,4 @@
-namespace Gregal.Config;
+namespace Gregal.Protocolo.Config;
 
 // Lo que PartidaAccumulator necesita saber de la sala para interpretar los
 // eventos *CODIGO<valor>#. TagProtocolSettings (en Gregal) hereda de aquí y
@@ -13,7 +13,7 @@ public class ReglasProtocoloTag {
     // reales (contrastado con tickets impresos por la máquina).
     public Fabricante Fabricante { get; set; } = Fabricante.Metronia;
 
-    // Letra de código del protocolo -> índice 0-based en HistoricoDTO.Premios
+    // Letra de código del protocolo -> índice 0-based en HistoricoDto.Premios
     // (Premios[i] corresponde a la columna PREMIO{i+1}), confirmado por el
     // operador de la sala: PREMIO1=línea (L), PREMIO2=bingo (B), PREMIO5=línea
     // plus (p), PREMIO6=prima (A), PREMIO7=bola tope de prima (M). p/A/M solo
@@ -29,7 +29,7 @@ public class ReglasProtocoloTag {
     };
 
     // Código de longitud de serie (evento J) -> letra de edición del cartón
-    // (HistoricoDTO.Letra1/Letra2). Confirmado contra tickets reales: J=3864
+    // (HistoricoDto.Letra1/Letra2). Confirmado contra tickets reales: J=3864
     // imprime "EB", J=3870 "EC". Relación arbitraria del fabricante, ajustable
     // aquí sin tocar código si aparece una edición nueva.
     public Dictionary<int, string> SerieLetraMap { get; set; } = new() {
@@ -49,9 +49,4 @@ public class ReglasProtocoloTag {
     // SesionBingo). Por defecto 07:00; en appsettings.json,
     // "TagProtocolSettings": { "HoraCambioSesion": "07:00" }.
     public TimeSpan HoraCambioSesion { get; set; } = SesionBingo.HoraCambioPorDefecto;
-}
-
-public enum Fabricante {
-    Metronia,
-    MCB
 }

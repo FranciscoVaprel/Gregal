@@ -1,8 +1,10 @@
-using Gregal.Models;
-using Gregal.Parsing;
+using Gregal.Protocolo.Models;
+using Gregal.Protocolo.Parsing;
+
+namespace Gregal.Tests;
 
 public class HistoricoDtoValidatorTests {
-    private static HistoricoDTO ValidDto() => new() {
+    private static HistoricoDto ValidDto() => new() {
         CodSala = 1,
         CodConc = 1,
         PartidaDia = 12,

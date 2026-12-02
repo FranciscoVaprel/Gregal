@@ -1,7 +1,7 @@
 using System.IO.Ports;
 using Gregal.Config;
 using Gregal.Networking;
-using Gregal.Parsing;
+using Gregal.Protocolo.Parsing;
 
 namespace Gregal.Diagnostics;
 
