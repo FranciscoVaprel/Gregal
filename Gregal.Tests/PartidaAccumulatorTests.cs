@@ -388,6 +388,33 @@ public class PartidaAccumulatorTests {
     }
 
     [Fact]
+    public void Feed_ConTextoDeTicketEnMitadDePartida_NoPisaLaCabecera() {
+        // Terrassa, 2026-12-03: por la línea llega también el ticket de premio,
+        // con "*P.LINEA:", "*PREMIOS:" y "*TOTAL:". Antes ponían a 0 el número
+        // de partida y Del1, y la partida se cerraba como "sin T".
+        var reloj = new RelojFijo(new DateTime(2026, 12, 3, 10, 17, 0));
+        var acumulador = new PartidaAccumulator(NullLogger<PartidaAccumulator>.Instance,
+            new FakeMonitor<TagProtocolSettings>(new TagProtocolSettings()), reloj);
+
+        foreach (string frame in new[] { "*K2#", "*T7#", "*C200#", "*P1#", "*U50#", "*V50#", "*X12#", "*E70#" })
+            acumulador.Feed(EventoDe(frame));
+        reloj.Hora = new DateTime(2026, 12, 3, 10, 30, 0);
+        foreach (string frame in new[] { "*P.LINEA:       0#", "*PREMIOS:#", "*TOTAL:#", "*C1,50#", "*X#" })
+            Assert.Null(acumulador.Feed(EventoDe(frame)));
+        acumulador.Feed(EventoDe("*E76#"));
+        var dto = acumulador.Feed(EventoDe("*F#"));
+
+        Assert.NotNull(dto);
+        Assert.Equal(7, dto!.PartidaDia);
+        Assert.Equal("10:17:00", dto.HoraVenta);
+        Assert.Equal(1, dto.Del1);
+        Assert.Equal(50, dto.Al1);
+        Assert.Equal(2m, dto.Precio);
+        Assert.Equal(12, dto.Serie1);
+        Assert.Null(dto.Reclamacion);
+    }
+
+    [Fact]
     public void Feed_ConCantosDeLineaYBingo_GuardaLaHoraDeCadaCanto() {
         var reloj = new RelojFijo(new DateTime(2026, 10, 30, 18, 0, 0));
         var acumulador = new PartidaAccumulator(NullLogger<PartidaAccumulator>.Instance,

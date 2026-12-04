@@ -279,6 +279,15 @@ public class TagSerialGregalReceiver : IHostedService {
 
             var troceo = TagEventParser.Trocear(trozo);
 
+            if (TagEventParser.EsTextoDeImpresora(trozo)) {
+                var eventos = TagEventParser.EventosTrasTextoDeImpresora(troceo.Eventos);
+                _logger.LogWarning("Llega texto de la impresora de tickets por la línea ({len} caracteres, '{inicio}…'): se ignora.",
+                    trozo.Length, TagEventParser.Visible(trozo[..Math.Min(trozo.Length, 60)]));
+                _resincronizar = false;
+                foreach (string evento in eventos) _messageChannel.Writer.TryWrite(evento);
+                continue;
+            }
+
             if (troceo.Basura != null) {
                 string visible = TagEventParser.Visible(troceo.Basura);
                 if (_resincronizar) {

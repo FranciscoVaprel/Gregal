@@ -169,6 +169,12 @@ public class PartidaAccumulator {
             case 'f' when TieneContenido:
                 _logger.LogWarning("Llega *f# (entre partidas) con una partida abierta: se perdió su *F#. Se cierra la partida.");
                 return CerrarPartida();
+            // Una T sin número no es el inicio de una partida: por la misma
+            // línea llegan a veces los tickets de la impresora, y su
+            // "*TOTAL:" pisaba el número de la partida en curso con 0.
+            case 'T' when !EsEntero(evt.Value):
+                AvisarValorNoNumerico(evt.Code, evt.Value);
+                return null;
             case 'T': {
                 // Bolas sin T ni cierre justo antes de una T: restos de la
                 // revisión de bolas, no el principio de esta partida.
@@ -269,13 +275,13 @@ public class PartidaAccumulator {
     private void Aplicar(TagEvent evt) {
         switch (evt.Code) {
             case 'C':
-                _dto.Precio = ParseDecimal(evt.Code, evt.Value);
+                if (TryDecimal(evt.Code, evt.Value, out decimal precio)) _dto.Precio = precio;
                 break;
             case 'Q':
-                _dto.Caja = ParseDecimal(evt.Code, evt.Value);
+                if (TryDecimal(evt.Code, evt.Value, out decimal caja)) _dto.Caja = caja;
                 break;
             case 'V':
-                _dto.Vendidos = ParseInt(evt.Code, evt.Value);
+                if (TryEntero(evt.Code, evt.Value, out int vendidos)) _dto.Vendidos = vendidos;
                 break;
             case 'T': {
                 _dto.PartidaDia = ParseInt(evt.Code, evt.Value);
@@ -297,7 +303,8 @@ public class PartidaAccumulator {
                 // Número de decimales (ticket no lo imprime tal cual, pero
                 // encaja con el campo ya existente HistoricoDto.NumDecimales,
                 // hasta ahora sin usar).
-                _dto.NumDecimales = ParseInt(evt.Code, evt.Value);
+                if (!TryEntero(evt.Code, evt.Value, out int decimales)) break;
+                _dto.NumDecimales = decimales;
                 // Ruido en la línea: con 29 decimales o más, 10^K ya no cabe en
                 // un decimal y Finalizar() reventaba antes de vaciar la partida,
                 // que se mezclaba con la siguiente. Ninguna moneda usa más de 4.
@@ -309,12 +316,12 @@ public class PartidaAccumulator {
             case 'P':
                 // Primer cartón vendido. Confirmado: *P2051# == ticket
                 // "SERIE/S ... 2051" (partida 1).
-                _dto.Del1 = ParseInt(evt.Code, evt.Value);
+                if (TryEntero(evt.Code, evt.Value, out int del)) _dto.Del1 = del;
                 break;
             case 'U':
                 // Último cartón vendido. Confirmado: *U2800# == ticket
                 // "SERIE/S ... 2800" (partida 1).
-                _dto.Al1 = ParseInt(evt.Code, evt.Value);
+                if (TryEntero(evt.Code, evt.Value, out int al)) _dto.Al1 = al;
                 break;
             case 'X':
                 // Confirmado por el operador de la sala: X es SIEMPRE el
@@ -438,10 +445,8 @@ public class PartidaAccumulator {
     // (el borrado de bolas es un código distinto, 'Z' — ver EliminarBola).
     private void AplicarSerie(string valor) {
         string[] partes = valor.Split(',');
-        _dto.Serie1 = ParseIntOrNull('X', partes[0]);
-        if (partes.Length > 1) {
-            _dto.Serie2 = ParseIntOrNull('X', partes[1]);
-        }
+        if (TryEntero('X', partes[0], out int serie1)) _dto.Serie1 = serie1;
+        if (partes.Length > 1 && TryEntero('X', partes[1], out int serie2)) _dto.Serie2 = serie2;
     }
 
     // Serie de *z#/*y# (MCB): "0" significa "no hay" (y0 = sin empalme).
@@ -669,7 +674,7 @@ public class PartidaAccumulator {
         string code = evt.Code.ToString();
 
         if (map.TryGetValue(code, out int indice) && indice >= 0 && indice < _dto.Premios.Length) {
-            _dto.Premios[indice] = ParseDecimal(evt.Code, evt.Value);
+            if (TryDecimal(evt.Code, evt.Value, out decimal importe)) _dto.Premios[indice] = importe;
         }
         else if (!CodigosSegunFabricante.Contains(evt.Code)) {
             // Nivel Information a propósito: en un despliegue nuevo interesa
@@ -774,11 +779,23 @@ public class PartidaAccumulator {
     // válida: "4e1" -> 40, "4,000" -> 4000, "(400)" -> -400.
     private const NumberStyles SoloDigitos = NumberStyles.None;
 
-    private decimal ParseDecimal(char code, string value) {
-        if (decimal.TryParse(value, SoloDigitos, CultureInfo.InvariantCulture, out decimal result)) return result;
+    // Un valor que no es un número se ignora y el campo conserva lo que
+    // tenía: ponerlo a 0 borraba datos buenos de la partida cuando se colaba
+    // texto por la línea (p.ej. "*P.LINEA:" de un ticket pisaba Del1).
+    private bool TryDecimal(char code, string value, out decimal result) {
+        if (decimal.TryParse(value, SoloDigitos, CultureInfo.InvariantCulture, out result)) return true;
         AvisarValorNoNumerico(code, value);
-        return 0m;
+        return false;
     }
+
+    private bool TryEntero(char code, string value, out int result) {
+        if (int.TryParse(value, SoloDigitos, CultureInfo.InvariantCulture, out result)) return true;
+        AvisarValorNoNumerico(code, value);
+        return false;
+    }
+
+    private static bool EsEntero(string value) =>
+        int.TryParse(value, SoloDigitos, CultureInfo.InvariantCulture, out _);
 
     private int ParseInt(char code, string value) {
         if (int.TryParse(value, SoloDigitos, CultureInfo.InvariantCulture, out int result)) return result;
@@ -793,5 +810,5 @@ public class PartidaAccumulator {
     }
 
     private void AvisarValorNoNumerico(char code, string value) =>
-        _logger.LogWarning("Valor numérico inválido en evento tag {code}: '{value}'. Se descarta.", code, value);
+        _logger.LogWarning("Valor numérico inválido en evento tag {code}: '{value}'. Se ignora.", code, value);
 }

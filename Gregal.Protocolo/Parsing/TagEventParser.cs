@@ -42,6 +42,21 @@ public static class TagEventParser {
     public static bool SoloControl(string texto) =>
         texto.Length > 0 && texto.All(c => c < ' ' || c == '\u007F');
 
+    // Texto de la impresora de tickets colado en la línea: en Terrassa
+    // (2026-12-03) la máquina manda por el mismo cable el ticket de premio,
+    // con sus órdenes ESC/POS ("\x1B@", "\x1B!"...) y líneas como
+    // "*TOTAL:" o "*P.LINEA:" que parecían eventos T y P. El protocolo nunca
+    // manda ESC: el payload binario de 'e' lleva todos sus bytes >= 0x80.
+    public static bool EsTextoDeImpresora(string trozo) => trozo.Contains('\u001B');
+
+    // De un trozo con texto de impresora solo puede ser un evento real el
+    // último (pegado al ticket si se perdió un '#'), y solo si no lleva bytes
+    // de control como las líneas del ticket.
+    public static IReadOnlyList<string> EventosTrasTextoDeImpresora(IReadOnlyList<string> eventos) =>
+        eventos.Count > 0 && !TieneControl(eventos[^1]) ? new[] { eventos[^1] } : Array.Empty<string>();
+
+    private static bool TieneControl(string texto) => texto.Any(c => c < ' ' || c == '\u007F');
+
     // Para el log: los bytes de control como \xNN, que si no salen invisibles.
     public static string Visible(string texto) =>
         string.Concat(texto.Select(c => c < ' ' || c == '\u007F' ? $"\\x{(int)c:X2}" : c.ToString()));

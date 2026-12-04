@@ -17,6 +17,35 @@ public class TagEventParserTests {
         Assert.Equal(@"\x00E1\x7F", TagEventParser.Visible("\u0000E1\u007F"));
     }
 
+    // Trozo real de Terrassa (2026-12-03), recortado: un ticket de premio
+    // ESC/POS colado en la línea del protocolo.
+    private const string TicketDeImpresora =
+        "\u001B@\u001B!\u0000\u001B!\u0010*********\u001B! \n\u001B! *!   GRAN BINGO RUBÍ   ! \n" +
+        "*P.LINEA:       0\u001B! \n*TOTAL:\u001B! \n\n\n\ni";
+
+    [Fact]
+    public void EsTextoDeImpresora_ReconoceElTicketPeroNoLosEventos() {
+        Assert.True(TagEventParser.EsTextoDeImpresora(TicketDeImpresora));
+        Assert.False(TagEventParser.EsTextoDeImpresora("*E19"));
+        Assert.False(TagEventParser.EsTextoDeImpresora("*e\u00C0\u00C0\u00E1")); // 'e' binario: bytes >= 0x80
+    }
+
+    [Fact]
+    public void EventosTrasTextoDeImpresora_DescartaElTicket() {
+        var troceo = TagEventParser.Trocear(TicketDeImpresora);
+
+        Assert.Empty(TagEventParser.EventosTrasTextoDeImpresora(troceo.Eventos));
+    }
+
+    [Fact]
+    public void EventosTrasTextoDeImpresora_ConservaUnEventoPegadoAlFinal() {
+        // Si se pierde el '#' de después del ticket, el evento siguiente
+        // llega en el mismo trozo.
+        var troceo = TagEventParser.Trocear(TicketDeImpresora + "*F");
+
+        Assert.Equal(new[] { "*F" }, TagEventParser.EventosTrasTextoDeImpresora(troceo.Eventos));
+    }
+
     [Fact]
     public void Parse_ConCodigoYValor_SeparaCorrectamente() {
         var evt = TagEventParser.Parse("*E19");
