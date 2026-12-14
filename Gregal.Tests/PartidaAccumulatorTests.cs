@@ -785,6 +785,43 @@ public class PartidaAccumulatorTests {
             i => i.StartsWith("Revisión de bolas de 17/11/2026 20:21:27 a 18/11/2026 17:00:50: 2 bolas"));
     }
 
+    // Revisión de bolas de Metronia (Terrassa, 2026-12-11): las 90 bolas
+    // seguidas, como una partida, sin *T# y cerrada con *F#.
+    private static void FeedRevisionMetronia(PartidaAccumulator acumulador) {
+        foreach (int bola in Enumerable.Range(1, 90).Reverse())
+            Assert.Null(acumulador.Feed(EventoDe($"*E{bola}#")));
+        Assert.Null(acumulador.Feed(EventoDe("*F#")));
+    }
+
+    [Fact]
+    public void Feed_RevisionDeBolasDeMetroniaCerradaConF_SeDescartaSinAvisos() {
+        var logger = new RecordingLogger<PartidaAccumulator>();
+        var acumulador = CreateAccumulatorSinT(logger: logger);
+
+        FeedRevisionMetronia(acumulador);
+        Assert.False(acumulador.HayPartidaEnCurso);   // no queda pendiente de la T
+
+        Assert.Null(acumulador.Feed(EventoDe("*T1#")));
+        acumulador.Feed(EventoDe("*E7#"));
+        var partida = acumulador.Feed(EventoDe("*F#"));
+
+        Assert.Equal(1, partida!.PartidaDia);
+        Assert.Equal("7", partida.Bolas);
+        Assert.Empty(logger.Warnings);
+        Assert.Contains(logger.Informations, i => i.Contains("90 bolas sueltas"));
+    }
+
+    [Fact]
+    public void Feed_RevisionDeBolasDeMetroniaTrasReiniciarGregal_NoMachacaLaPartidaAnterior() {
+        // Gregal recién arrancado a mitad de sesión (no sabe qué T llegaron):
+        // antes, la revisión se guardaba como "la anterior a la T siguiente".
+        var acumulador = CreateAccumulatorSinT();
+
+        FeedRevisionMetronia(acumulador);
+
+        Assert.Null(acumulador.Feed(EventoDe("*T8#")));   // nada que guardar como partida 7
+    }
+
     [Fact]
     public void Feed_BolasSueltasJustoAntesDeLaT_NoEntranEnLaPartida() {
         var acumulador = CreateAccumulatorSinT();

@@ -51,6 +51,7 @@ public class PartidaAccumulator {
     private const int BolaPlus = 101;
     private const int IndicePremioBolaPlus = 16;
     private const int MaxDecimales = 6;
+    private const int TotalBolas = 90;
 
     private HistoricoDto _dto = new();
 
@@ -204,6 +205,16 @@ public class PartidaAccumulator {
     private HistoricoDto? CerrarPartida() {
         bool conT = _dto.PartidaDia > 0;
         bool vacia = !TieneContenido;
+
+        // Metronia hace la revisión de bolas como una partida: las 90 seguidas,
+        // sin *T# y cerrada con *F# (Terrassa, 2026-12-11, dos veces, justo
+        // antes de la T1). Una partida real nunca llega a 90 bolas (el bingo
+        // sale antes), así que no es una partida sin T a la que deducir número:
+        // guardada como "la anterior a la siguiente T" machacaría una real.
+        if (!conT && _bolasOrden.Count >= TotalBolas) {
+            DescartarSueltas();
+            return null;
+        }
         var completada = Finalizar(sinT: !conT);
         Reset();
 

@@ -153,6 +153,11 @@ if (unicaInstancia == null) {
 
 Log.Information("Gregal {version} arrancando ({modo}).", version,
     WindowsServiceHelpers.IsWindowsService() ? "servicio de Windows" : "consola");
+if (!ZonaHoraria.EsLaDeEspaña(TimeZoneInfo.Local)) {
+    Log.Warning("La zona horaria de este PC es \"{zona}\", no la de España (UTC+01:00 Madrid): " +
+                "las horas y la fecha de sesión de las partidas se guardarán mal. " +
+                "Cámbiala en Configuración > Hora e idioma.", ZonaHoraria.Describir(TimeZoneInfo.Local));
+}
 
 if (networkSettings.Enabled) {
     builder.Services.AddHostedService<TcpGregalReceiver>();
@@ -204,7 +209,18 @@ static void MostrarBannerDeArranque(IConfiguration configuration) {
     Console.WriteLine($" CPU: {Environment.ProcessorCount} núcleos | RAM: {InfoSistema.DescribirRam()} | " +
                        $"Disco libre: {InfoSistema.DescribirDiscoLibre(AppDomain.CurrentDomain.BaseDirectory)}");
     Console.WriteLine($" Puertos COM detectados: {(puertosDisponibles.Length > 0 ? string.Join(", ", puertosDisponibles) : "ninguno")}");
+    bool zonaBien = ZonaHoraria.EsLaDeEspaña(TimeZoneInfo.Local);
+    Console.WriteLine($" Zona horaria: {ZonaHoraria.Describir(TimeZoneInfo.Local)}{(zonaBien ? "" : " <- NO es la de España")}");
     Console.WriteLine(new string('=', 78));
+    if (!zonaBien) {
+        var color = Console.ForegroundColor;
+        Console.ForegroundColor = ConsoleColor.Yellow;
+        Console.WriteLine(" ¡ATENCIÓN! La zona horaria del PC no es la de España: las horas de las");
+        Console.WriteLine(" partidas se guardarán mal. Cámbiala a \"(UTC+01:00) ... Madrid ...\" en");
+        Console.WriteLine(" Configuración > Hora e idioma, y vuelve a abrir Gregal.");
+        Console.ForegroundColor = color;
+        Console.WriteLine(new string('=', 78));
+    }
 
     if (!network.Enabled && !tag.Enabled) {
         Console.WriteLine(" ¡ATENCIÓN! Ningún receptor activo (NetworkSettings.Enabled y");
